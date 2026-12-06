@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+<title>Nutro Launcher</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="light">
+  <div id="desk"></div>
+  <div id="scrim"></div>
+
+  <main id="root">
+    <div id="stage">
+
+      <div id="switcher" class="glass">
+        <button id="btnAll" type="button" class="pall" title="All projects (P)" aria-label="All projects">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"></path></svg>
+        </button>
+        <div id="projChips"></div>
+        <kbd>Tab</kbd>
+      </div>
+
+      <div id="picker">
+        <div id="pickHead"><h2>Pick a project</h2><p>Or drop files on a folder to add them</p></div>
+        <div id="projRow"></div>
+      </div>
+
+      <div id="wheel">
+        <div id="disc" class="glass"></div>
+        <svg id="slices" viewBox="0 0 440 440" aria-hidden="true">
+          <defs>
+            <linearGradient id="gel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#9CC2FF"></stop>
+              <stop offset="1" stop-color="#4F82F5"></stop>
+            </linearGradient>
+          </defs>
+          <g id="sliceLayer"></g>
+        </svg>
+        <div id="hub" class="glass">
+          <div id="hubTitle"></div>
+          <div id="hubSub"></div>
+          <button id="hubBtn" type="button"><span id="hubBtnLabel">Edit</span><kbd id="hubBtnKey">E</kbd></button>
+        </div>
+      </div>
+
+      <section id="island" class="glass" aria-label="Links">
+        <header id="isHead"></header>
+        <div id="rows"></div>
+        <footer id="footView">
+          <span class="fv-keys"><kbd>Enter</kbd>open</span>
+          <span class="fv-keys"><kbd>&uarr; &darr;</kbd>move</span>
+          <span class="fv-keys"><kbd>Esc</kbd>back</span>
+          <span class="fv-files">Drag a file into any app</span>
+          <button id="btnPickFiles" type="button" class="gel fv-files">+ Add files</button>
+        </footer>
+        <footer id="footEdit">
+          <button id="btnAddLink" type="button" class="gel">+ Add link</button>
+          <button id="btnJson" type="button" class="chip">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6"></path></svg>
+            links.json
+          </button>
+        </footer>
+      </section>
+
+      <div id="editbar" class="glass">
+        <button id="btnAddGroup" type="button" class="chip">+ Group</button>
+        <button id="btnAddFiles" type="button" class="chip">+ Files</button>
+        <button id="btnTheme" type="button" class="chip">Light / Dark <kbd>T</kbd></button>
+      </div>
+    </div>
+  </main>
+
+  <div id="drop"><div class="glass" id="dropCard"><b id="dropT">Drop to add to Files</b><small>Then drag them out into any app</small></div></div>
+
+  <div id="pill" class="glass" role="status" aria-live="polite">
+    <span class="ok">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+    </span>
+    <span class="pt"><b id="pillT">Opened in browser</b><small id="pillS"></small></span>
+    <svg class="ext" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 3h6v6 M10 14L21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+  </div>
+
+  <div id="toast" class="glass" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
+
+  <svg id="filters" width="0" height="0" aria-hidden="true"><defs id="fdefs"></defs></svg>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+{
+  "shortcut": "Ctrl+Alt+Space",
+  "projects": [
+    {
+      "id": "p1",
+      "label": "Project 1",
+      "icon": "frame",
+      "tint": "blue",
+      "groups": [
+        {
+          "id": "figma",
+          "label": "Figma",
+          "icon": "frame",
+          "links": [
+            {
+              "label": "Nutro App Screens (replace me)",
+              "url": "https://www.figma.com/files"
+            },
+            {
+              "label": "Design System (replace me)",
+              "url": "https://www.figma.com/files"
+            },
+            {
+              "label": "Onboarding flow (replace me)",
+              "url": "https://www.figma.com/files"
+            }
+          ]
+        },
+        {
+          "id": "figjam",
+          "label": "FigJam",
+          "icon": "sticky",
+          "links": [
+            {
+              "label": "Brainstorm board (replace me)",
+              "url": "https://www.figma.com/files"
+            }
+          ]
+        },
+        {
+          "id": "brand",
+          "label": "Brand",
+          "icon": "droplet",
+          "links": [
+            {
+              "label": "Brand manual (replace me)",
+              "url": "https://www.figma.com/files"
+            }
+          ]
+        },
+        {
+          "id": "docs",
+          "label": "Docs",
+          "icon": "doc",
+          "links": [
+            {
+              "label": "Google Docs",
+              "url": "https://docs.google.com/document/u/0/"
+            },
+            {
+              "label": "Notion",
+              "url": "https://www.notion.so/"
+            }
+          ]
+        },
+        {
+          "id": "lovable",
+          "label": "Lovable",
+          "icon": "heart",
+          "links": [
+            {
+              "label": "Lovable projects",
+              "url": "https://lovable.dev/"
+            }
+          ]
+        },
+        {
+          "id": "repo",
+          "label": "Repo",
+          "icon": "branch",
+          "links": [
+            {
+              "label": "GitHub",
+              "url": "https://github.com/"
+            }
+          ]
+        },
+        {
+          "id": "socials",
+          "label": "Socials",
+          "icon": "send",
+          "links": [
+            {
+              "label": "Instagram",
+              "url": "https://www.instagram.com/"
+            },
+            {
+              "label": "LinkedIn",
+              "url": "https://www.linkedin.com/"
+            },
+            {
+              "label": "X",
+              "url": "https://x.com/"
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "label": "Files",
+          "icon": "folder",
+          "kind": "files",
+          "files": []
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "label": "Project 2",
+      "icon": "bolt",
+      "tint": "indigo",
+      "groups": [
+        {
+          "id": "links",
+          "label": "Links",
+          "icon": "link",
+          "links": [
+            {
+              "label": "Replace me",
+              "url": "https://example.com"
+            }
+          ]
+        },
+        {
+          "id": "docs",
+          "label": "Docs",
+          "icon": "doc",
+          "links": [
+            {
+              "label": "Replace me",
+              "url": "https://example.com"
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "label": "Files",
+          "icon": "folder",
+          "kind": "files",
+          "links": [],
+          "files": []
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "label": "Project 3",
+      "icon": "globe",
+      "tint": "teal",
+      "groups": [
+        {
+          "id": "links",
+          "label": "Links",
+          "icon": "link",
+          "links": [
+            {
+              "label": "Replace me",
+              "url": "https://example.com"
+            }
+          ]
+        },
+        {
+          "id": "docs",
+          "label": "Docs",
+          "icon": "doc",
+          "links": [
+            {
+              "label": "Replace me",
+              "url": "https://example.com"
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "label": "Files",
+          "icon": "folder",
+          "kind": "files",
+          "links": [],
+          "files": []
+        }
+      ]
+    }
+  ]
+}
