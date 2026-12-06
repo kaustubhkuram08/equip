@@ -143,7 +143,7 @@
     var ft = h('div', 'ft'), r = h('span', 'r');
     r.appendChild(button('Cancel', false, function () { api.hide(); }));
     r.appendChild(button('Do it  ⏎', true, function () { api.actGo(); }));
-    ft.appendChild(h('span', null, 'Esc to cancel')); ft.appendChild(r);
+    ft.appendChild(h('span', null, m.auto ? 'Starting now. Esc cancels' : 'Esc to cancel')); ft.appendChild(r);
     box.appendChild(q); box.appendChild(ol); box.appendChild(ft);
     setView('plan', box); fit();
   }

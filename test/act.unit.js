@@ -154,6 +154,21 @@ function rig(actions, o = {}) {
     assert.strictEqual(res.status, 'done');
     assert.deepStrictEqual(r.calls.find((c) => c[0] === 'drag'), ['drag', 2 * 384, 2 * 108, 2 * 768, 2 * 324]);
   });
+  await t('then: follow-ups parse, only type/key/wait, and run in one step without a new screenshot', async () => {
+    const a = parseAction('{"action":"double_click","point":[5,5],"label":"Zoom","then":[{"action":"type","text":10,"replace":true,"enter":true},{"action":"click","point":[1,1]}]}');
+    assert.strictEqual(a.then.length, 1); assert.strictEqual(a.then[0].text, '10');
+    assert.deepStrictEqual(parseAction('{"action":"done","summary":"x","then":[{"action":"key","keys":"enter"}]}').then, []);
+    let shots = 0; const r = rig([{ action: 'double_click', label: 'Zoom', point: [5, 5], then: [{ action: 'type', text: '10', replace: true, enter: true }, { action: 'key', keys: 'tab' }] }, { action: 'done' }]);
+    const cap = r.deps.capture; r.deps.capture = async () => { shots++; return cap(); };
+    const res = await run({ goal: 'g', plan: ['a'], deps: r.deps });
+    assert.strictEqual(res.status, 'done'); assert.strictEqual(shots, 2);
+    assert(r.calls.some((c) => c[0] === 'type' && c[1] === '10')); assert(r.calls.some((c) => c[0] === 'key' && c[1] === 'tab'));
+  });
+  await t('a risky follow-up still asks first', async () => {
+    const r = rig([{ action: 'click', label: 'Box', point: [5, 5], then: [{ action: 'type', text: 'hi', enter: true, risky: true, risk: 'send' }] }, { action: 'done' }], { confirm: false });
+    const res = await run({ goal: 'g', plan: ['a'], deps: r.deps });
+    assert.strictEqual(res.status, 'declined'); assert(!r.calls.some((c) => c[0] === 'type'));
+  });
   console.log('\n' + pass + '/' + n + ' passed');
   process.exit(pass === n ? 0 : 1);
 })();

@@ -18,7 +18,7 @@ const DEFAULT_MODEL = 'gemini-3.8-flash';
 let win = null, visible = false, hook = null, uiLoaded = false;
 const st = { phase: 'idle', pressAt: 0, holding: false, lastEvent: 0, shotP: null, abort: null, act: null, confirmRes: null, agentUntil: 0, lastStep: null, token: 0 };
 let overlay = null, driver = null, settingsCb = null;
-const DONE_MS = 2800, STOPPED_MS = 1800;
+const DONE_MS = 2800, STOPPED_MS = 1800, AUTO_START_MS = 1600;   // auto-run: the plan shows this long (Enter starts now, Esc cancels)
 let history = []; // { q, a, t }
 
 /* ---------- config + key ---------- */
@@ -42,6 +42,7 @@ function setKey(k) {
 const getModel = () => process.env.EQUIP_GEMINI_MODEL || readCfg().model || DEFAULT_MODEL;
 const getControl = () => !!readCfg().control;
 const getAuto = () => readCfg().autoRun !== false;      // run plans without asking: on unless switched off
+const getNarrate = () => !!readCfg().narrate;            // per-step spoken lines: off by default, the plan is spoken once up front
 const getVoice = () => readCfg().voice !== false;       // speak answers and narrate actions: on unless switched off
 function setFlag(k, on) { const c = readCfg(); c[k] = !!on; writeCfg(c); if (settingsCb) settingsCb(); }
 function setControl(on) { const c = readCfg(); c.control = !!on; writeCfg(c); if (settingsCb) settingsCb(); }
@@ -281,7 +282,10 @@ function registerIpc() {
       st.act = { goal: parts.question, plan: steps, display: display(), planStep: 1 };
       if (hd.mode === 'do' && control) {
         st.phase = 'plan';
-        if (getAuto()) { startAct(); }                      // "I ask, it does it": no approval screen
+        if (getAuto()) {                                     // "I ask, it does it": show and speak the whole plan, then start by itself
+          setEnter(true); send('ask:plan', { question: parts.question, steps, auto: true }); speak(planSpeech(steps, true));
+          const tk = st.token; setTimeout(() => { if (st.phase === 'plan' && st.token === tk) startAct(false); }, AUTO_START_MS);
+        }
         else { setEnter(true); send('ask:plan', { question: parts.question, steps }); speak(planSpeech(steps)); }
       } else {
         await showStep0();
@@ -300,11 +304,12 @@ let lastAck = -1;
 function pickAck() { let i; do { i = Math.floor(Math.random() * ACKS.length); } while (i === lastAck && ACKS.length > 1); lastAck = i; return ACKS[i]; }
 
 // "First, click Export. Then, choose PDF. And finally, press Save." Read out loud with the plan card.
-function planSpeech(steps) {
+function planSpeech(steps, auto) {
+  const tail = auto ? ' Starting now.' : ' Shall I go?';
   const low = (s) => String(s).replace(/[.\s]+$/, '').replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b);
-  if (steps.length === 1) return 'Here is the plan: ' + low(steps[0]) + '. Shall I go?';
+  if (steps.length === 1) return 'Here is the plan: ' + low(steps[0]) + '.' + tail;
   const parts = steps.map((s, i) => (i === 0 ? 'First, ' : i === steps.length - 1 ? 'And finally, ' : 'Then, ') + low(s) + '.');
-  return 'Here is the plan. ' + parts.join(' ') + ' Shall I go?';
+  return 'Here is the plan. ' + parts.join(' ') + tail;
 }
 
 async function speak(text) {
@@ -403,7 +408,7 @@ function actDeps(ac, pointOnly, gate) {
       send('ask:confirm', { risk, label, detail: detail ? String(detail).slice(0, 300) : '' });
     }),
     ui: {
-      step: (i) => { speak(sayFor(i)); st.lastStep = { label: i.label, planStep: i.planStep, total: i.total }; st.act.planStep = i.planStep; if (st.phase === 'acting') send('ask:step', st.lastStep); },
+      step: (i) => { if (getNarrate()) speak(sayFor(i)); st.lastStep = { label: i.label, planStep: i.planStep, total: i.total }; st.act.planStep = i.planStep; if (st.phase === 'acting') send('ask:step', st.lastStep); },
       point: (dip, label) => ov.point(dip, label),
       pulse: () => ov.pulse(),
       clear: () => ov.clear()

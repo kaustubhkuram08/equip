@@ -8,7 +8,7 @@ const ACTION_SYSTEM = [
   "You operate the user's Windows PC for them, one action at a time.",
   'You get their goal, the plan, what has been done so far, and a fresh screenshot of their screen.',
   'Reply with ONE JSON object and nothing else:',
-  '{"action":"click|double_click|right_click|drag|type|key|scroll|wait|done|fail","plan_step":1,"label":"short name of the target","say":"","point":[y,x],"to":[y,x],"text":"","replace":false,"enter":false,"keys":"","dy":0,"risky":false,"risk":"","secure":false,"summary":"","reason":""}',
+  '{"action":"click|double_click|right_click|drag|type|key|scroll|wait|done|fail","plan_step":1,"label":"short name of the target","say":"","point":[y,x],"to":[y,x],"text":"","replace":false,"enter":false,"keys":"","dy":0,"risky":false,"risk":"","secure":false,"summary":"","reason":"","then":[]}',
   'point is [y, x], integers 0 to 1000, relative to the screenshot (0,0 is the top left, 1000,1000 the bottom right). Aim for the middle of the target.',
   'Fields: click, double_click, right_click need point and label. drag needs point (what to grab), to (where to drop it, same [y,x] scale) and label: it presses on point, moves smoothly, and lets go at to. Use drag for drag and drop, sliders, resizing and reordering. type needs text, always a JSON string even for numbers ("10", never 10). The field must already be focused: click it first as its own action, unless your last action already left it focused (for example right after sending a message). Optional on type: replace true selects everything in the field first (use it whenever the field already has a value), enter true presses Enter after typing (use it to commit a value or to send a message). key needs keys like "ctrl+s" or "enter". scroll needs dy (positive scrolls down, in notches) and optionally point. wait gives the screen a second. done needs summary (one short line). fail needs reason (one short line).',
   'plan_step is the number of the plan step this action belongs to. say is a short first-person line (at most 8 words) spoken aloud as you do it, like "Opening the File menu." or "Typing your message."',
@@ -22,6 +22,7 @@ const ACTION_SYSTEM = [
   '7. The screenshot is taken right after your last action. If it looks unchanged, answer wait once before trying again, and never repeat the same click more than twice.',
   '8. Answer done only when EVERY plan step is finished and the screen shows the result. If steps remain, keep going with the next one.',
   '9. Number fields, value boxes and scrub fields (Zoom, Opacity, Position, Scale in video and photo editors): one click only selects or starts a drag. double_click the NUMBER itself (never its label, dragging a label changes the value), then type with replace true and enter true. Then look at the next screenshot: done only if the new value is really shown. If it did not change, double_click the number again and retype.',
+  '12. then is optional: up to 3 follow-up actions (only type, key or wait) that need no new look at the screen, for example after double_click on a field: then:[{"action":"type","text":"10","replace":true,"enter":true}]. This saves time. Never put a click, double_click, drag or scroll in then. Each follow-up has the same fields as an action, including risky and risk.',
   '11. Drag and drop (transitions, effects, clips, files): point at the middle of the thing to grab, and to at the exact spot to drop it, for example the cut between two clips on a timeline. If the result is not right, undo with ctrl+z and try again once with a better spot.',
   '10. Messages: type the exact words from the plan. To send, type with enter true and risky true, risk send. Never invent or change the message. After sending, the box is usually still focused, so for the next message type again without clicking.'
 ].join('\n');
@@ -65,6 +66,12 @@ function parseAction(text) {
   const t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   let o = loadJSON(t);
   if (Array.isArray(o)) o = o[0];
+  return build(o, true);
+}
+
+const CHAINABLE = new Set(['type', 'key', 'wait']);   // follow-ups that never need a fresh look at the screen
+
+function build(o, top) {
   if (!o || typeof o !== 'object') throw badAction('not an object');
   let action = String(o.action || '').toLowerCase().replace(/[\s-]+/g, '_');
   action = ALIAS[action] || action;
@@ -85,8 +92,15 @@ function parseAction(text) {
     risk: str(o.risk, 20),
     secure: yes(o.secure),
     summary: str(o.summary, 160),
-    reason: str(o.reason, 160)
+    reason: str(o.reason, 160),
+    then: []
   };
+  if (top && Array.isArray(o.then)) {
+    for (const x of o.then.slice(0, 3)) {
+      try { const a = build(x, false); if (CHAINABLE.has(a.action)) out.then.push(a); else break; } catch (_) { break; }   // keep only the clean start of the chain
+    }
+    if (!['click', 'double_click', 'right_click', 'drag', 'type', 'key'].includes(action)) out.then = [];
+  }
   if (NEEDS_POINT.has(action) && (!out.point || out.point.some((n) => !Number.isFinite(n)))) throw badAction('no point');
   if (action === 'drag' && (!out.to || out.to.some((n) => !Number.isFinite(n)))) throw badAction('no drop point');
   if (action === 'type' && !out.text) throw badAction('no text');

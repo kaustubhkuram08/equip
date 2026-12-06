@@ -63,7 +63,7 @@ async function run({ goal, plan, pointOnly, deps, limits }) {
     try {
       if (dip && (act.action === 'click' || act.action === 'double_click' || act.action === 'right_click' || act.action === 'drag' || act.action === 'scroll')) {
         deps.ui.point(dip, act.label);
-        await wait(deps.pointMs == null ? 750 : deps.pointMs);
+        await wait(deps.pointMs == null ? 380 : deps.pointMs);
         if (stopped()) return { status: 'stopped', steps };
       }
       const p = dip ? deps.toPhysical(dip) : null;
@@ -89,6 +89,29 @@ async function run({ goal, plan, pointOnly, deps, limits }) {
       fails++;
       history.push('FAILED: ' + describe(act));
       if (fails >= L.fails) return { status: 'fail', reason: "That didn't work twice, so I stopped.", steps };
+    }
+    if (act.then && act.then.length && fails === 0 && !stopped()) {
+      await wait(300);                                       // let the field take focus
+      for (const f of act.then) {
+        if (stopped()) return { status: 'stopped', steps };
+        if (f.secure) return { status: 'fail', reason: "That's a password or card field. I never type in those. Over to you.", steps };
+        if (f.action === 'key' && !parseKeys(f.keys)) return { status: 'fail', reason: "I won't press that key combination.", steps };
+        if (f.risky) {
+          const ok = await deps.confirm({ risk: f.risk || 'other', label: f.label || act.label, detail: f.action === 'type' ? f.text : lastTyped });
+          if (stopped()) return { status: 'stopped', steps };
+          if (!ok) return { status: 'declined', steps };
+        }
+        try {
+          if (f.action === 'type') { await deps.driver.type(f.text, { replace: f.replace, enter: f.enter }); lastTyped = f.text; }
+          else if (f.action === 'key') await deps.driver.key(f.keys);
+          else await wait(1000);
+          steps++; history.push(describe(f));
+        } catch (err) {
+          if (err.code === 'no-driver') throw err;
+          history.push('FAILED: ' + describe(f)); break;
+        }
+        await wait(150);
+      }
     }
     if (deps.settle) await deps.settle(before).catch(() => {}); else await wait(deps.settleMs == null ? L.settleMs : deps.settleMs);
   }
