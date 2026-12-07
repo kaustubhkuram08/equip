@@ -1,6 +1,12 @@
-# Launcher
+# Equip
 
-Liquid-glass wheel + island for opening your Nutro links in the browser. Built for Windows (Electron).
+A Windows app that puts your links in a liquid-glass wheel and lets you talk to an AI that sees your screen and can use your PC for you. Built with Electron.
+
+- **Launcher** (Ctrl+Alt+Space): radial wheel of your links and files.
+- **Ask** (Ctrl+Alt+A): hold, say what you want, it looks at your screen and answers out loud.
+- **Ask Act**: it tells you its plan, then moves the mouse, clicks, drags and types to do it. Risky actions always ask first, and Esc stops it.
+
+Ask needs your own free Gemini API key (it asks on first use).
 
 ## Run
     npm install
@@ -23,7 +29,7 @@ Settings (theme, frosted backdrop, start with Windows) are in the tray menu.
 Inter is bundled.
 
 ## Debug
-Set `NUTRO_DEBUG=1` to enable devtools, `NUTRO_SHOW_ON_START=1` to open on launch.
+Set `EQUIP_DEBUG=1` to enable devtools, `EQUIP_SHOW_ON_START=1` to open on launch.
 
 ## Files shelf (drag out into any app)
 Add a **Files** group with `+ Files` in edit mode (fresh installs have one). Drag files from Explorer onto the open launcher, or use `+ Add files`. Then open the launcher and drag a file straight into Claude, WhatsApp, an email or any folder. Files stay where they are; the shelf only stores their paths, so a moved or deleted file shows as "(missing)".
@@ -34,7 +40,7 @@ Installed builds check GitHub Releases 15s after start and every 4h, download in
 
 1. Set `build.publish.owner` / `repo` in package.json.
 2. Bump `version`, commit, then `git tag v1.0.1 && git push --tags` (GitHub Actions builds + publishes), or run `set GH_TOKEN=... && npm run release`.
-3. First install is manual: run `Nutro-Launcher-Setup-<version>.exe` from the release.
+3. First install is manual: run `Equip-Setup-<version>.exe` from the release.
 
 ## Projects (3D folders)
 

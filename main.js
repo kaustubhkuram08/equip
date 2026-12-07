@@ -7,6 +7,28 @@ const path = require('path');
 const fs = require('fs');
 
 // ---------------------------------------------------------------------------
+// One-time move from the old "Nutro Launcher" data folder to "Equip", so
+// settings, links and the saved Gemini key survive the rename.
+// ---------------------------------------------------------------------------
+(function migrateOldData() {
+  try {
+    const dest = app.getPath('userData');
+    if (fs.existsSync(path.join(dest, 'settings.json')) || fs.existsSync(path.join(dest, 'links.json'))) return;
+    const base = path.dirname(dest);
+    for (const old of ['Nutro Launcher', 'nutro-launcher']) {
+      const src = path.join(base, old);
+      if (src !== dest && fs.existsSync(path.join(src, 'links.json'))) {
+        fs.mkdirSync(dest, { recursive: true });
+        for (const f of ['links.json', 'links.backup.json', 'settings.json', 'ask-config.json']) {
+          try { fs.copyFileSync(path.join(src, f), path.join(dest, f)); } catch (_) { /* file may not exist */ }
+        }
+        break;
+      }
+    }
+  } catch (_) { /* migration is best effort */ }
+})();
+
+// ---------------------------------------------------------------------------
 // Single instance
 // ---------------------------------------------------------------------------
 if (!app.requestSingleInstanceLock()) {
@@ -240,7 +262,7 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       backgroundThrottling: false,
-      devTools: !!process.env.NUTRO_DEBUG
+      devTools: !!(process.env.EQUIP_DEBUG || process.env.NUTRO_DEBUG)
     }
   });
   win.setAlwaysOnTop(true, 'screen-saver');
@@ -412,7 +434,7 @@ function buildTray() {
     tray = new Tray(trayIcon());
     tray.on('click', toggleLauncher);
   }
-  tray.setToolTip('Nutro Launcher (' + (registered || 'no shortcut') + ')');
+  tray.setToolTip('Equip (' + (registered || 'no shortcut') + ')');
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open launcher', accelerator: registered || undefined, click: showLauncher },
     { label: 'Open links.json', click: () => openConfigFile() },
@@ -598,7 +620,7 @@ app.whenReady().then(() => {
     win.webContents.once('did-finish-load', () => send('links:error', 'links.json has an error: ' + err));
     notify('links.json has an error', err);
   }
-  if (process.env.NUTRO_SHOW_ON_START) {
+  if ((process.env.EQUIP_SHOW_ON_START || process.env.NUTRO_SHOW_ON_START)) {
     win.webContents.once('did-finish-load', () => setTimeout(showLauncher, 300));
   }
 });

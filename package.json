@@ -1,7 +1,7 @@
 {
-  "name": "nutro-launcher",
+  "name": "equip",
   "version": "1.1.2",
-  "description": "Liquid-glass launcher wheel for opening Nutro links in your browser",
+  "description": "Equip: radial launcher plus an AI that sees your screen, talks, and uses your PC for you",
   "main": "main.js",
   "private": true,
   "license": "UNLICENSED",
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "app.nutro.launcher",
-    "productName": "Nutro Launcher",
+    "productName": "Equip",
     "files": [
       "main.js",
       "preload.js",
@@ -38,7 +38,7 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "artifactName": "Nutro-Launcher-Setup-${version}.${ext}"
+      "artifactName": "Equip-Setup-${version}.${ext}"
     },
     "publish": [
       {
