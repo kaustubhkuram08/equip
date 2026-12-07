@@ -115,7 +115,7 @@ async function nextAction(o) {
   const parts = buildActionParts(o);
   let lastErr;
   for (let i = 0; i < 3; i++) {
-    const text = await generateJSON({ apiKey: o.apiKey, model: o.model, system: ACTION_SYSTEM, parts, signal: o.signal, fetchImpl: o.fetchImpl, maxTokens: 2048 });
+    const text = await generateJSON({ apiKey: o.apiKey, model: o.model, system: ACTION_SYSTEM, parts, signal: o.signal, fetchImpl: o.fetchImpl, maxTokens: 2048, timeoutMs: o.timeoutMs });
     try { return parseAction(text); } catch (e) {
       if (e.code !== 'bad-action') throw e;
       lastErr = e;

@@ -58,6 +58,18 @@ function friendlyError(status, body) {
   return e;
 }
 
+// Aborts when the caller's signal fires OR after ms, so a stalled request can never hang the app.
+function withTimeout(signal, ms) {
+  const t = AbortSignal.timeout(ms);
+  return signal ? AbortSignal.any([signal, t]) : t;
+}
+function timeoutError() {
+  const e = new Error('Gemini timed out');
+  e.code = 'timeout'; e.friendly = 'Gemini took too long to answer. Check your connection, then try again.';
+  return e;
+}
+const isTimeout = (err) => err && (err.name === 'TimeoutError' || (err.cause && err.cause.name === 'TimeoutError'));
+
 function offlineError(cause) {
   const e = new Error('Network error: ' + (cause && cause.message));
   e.code = 'offline'; e.friendly = "Can't reach Google. Check your connection.";
@@ -96,11 +108,11 @@ async function askGeminiStream({ apiKey, model, wav, jpeg, history, control, onT
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify(buildRequest({ wav, jpeg, history, control })),
-      signal
+      signal: withTimeout(signal, 60000)
     });
   } catch (err) {
     if (signal && signal.aborted) throw err;
-    throw offlineError(err);
+    throw isTimeout(err) ? timeoutError() : offlineError(err);
   }
   if (!res.ok) throw friendlyError(res.status, await res.text().catch(() => ''));
 
@@ -149,7 +161,7 @@ function parseSteps(answer) {
 }
 
 // One non-streaming call that returns JSON text (used for the per-step action decisions).
-async function generateJSON({ apiKey, model, system, parts, signal, fetchImpl, maxTokens }) {
+async function generateJSON({ apiKey, model, system, parts, signal, fetchImpl, maxTokens, timeoutMs }) {
   const f = fetchImpl || fetch;
   const url = `${baseUrl()}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   let res;
@@ -162,14 +174,15 @@ async function generateJSON({ apiKey, model, system, parts, signal, fetchImpl, m
         contents: [{ role: 'user', parts }],
         generationConfig: { temperature: 0.2, maxOutputTokens: maxTokens || 2048, responseMimeType: 'application/json' }
       }),
-      signal
+      signal: withTimeout(signal, timeoutMs || 30000)
     });
   } catch (err) {
     if (signal && signal.aborted) throw err;
-    throw offlineError(err);
+    throw isTimeout(err) ? timeoutError() : offlineError(err);
   }
   if (!res.ok) throw friendlyError(res.status, await res.text().catch(() => ''));
-  const data = await res.json();
+  let data;
+  try { data = await res.json(); } catch (err) { if (signal && signal.aborted) throw err; throw isTimeout(err) ? timeoutError() : offlineError(err); }
   const text = textOf(data);
   if (!text) { const e = new Error('Empty reply'); e.code = 'empty'; e.friendly = 'Gemini sent back nothing. Try again.'; throw e; }
   return text;

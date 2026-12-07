@@ -4,7 +4,7 @@ const { run } = require('../ask/act/engine');
 const { parseAction } = require('../ask/act/vision');
 const { normToDip } = require('../ask/act/geometry');
 const { parseKeys } = require('../ask/act/driver');
-const { parseHead, parseSteps } = require('../ask/gemini');
+const { parseHead, parseSteps, generateJSON } = require('../ask/gemini');
 
 let n = 0, pass = 0;
 async function t(name, fn) { n++; try { await fn(); pass++; console.log('  ok   ' + name); } catch (e) { console.log('  FAIL ' + name + '\n       ' + e.message); } }
@@ -169,6 +169,19 @@ function rig(actions, o = {}) {
     const res = await run({ goal: 'g', plan: ['a'], deps: r.deps });
     assert.strictEqual(res.status, 'declined'); assert(!r.calls.some((c) => c[0] === 'type'));
   });
+  const keep = setInterval(() => {}, 50);   // AbortSignal.timeout timers do not keep a bare Node process alive (Electron's loop does)
+  await t('a stalled Gemini request times out with a friendly error instead of hanging', async () => {
+    const hang = (url, o) => new Promise((_, rej) => o.signal.addEventListener('abort', () => rej(o.signal.reason)));
+    const t0 = Date.now();
+    await assert.rejects(generateJSON({ apiKey: 'k', model: 'm', system: 's', parts: [], fetchImpl: hang, timeoutMs: 60 }), (e) => e.code === 'timeout' && /too long/.test(e.friendly));
+    assert(Date.now() - t0 < 2000);
+  });
+  await t('user abort is still an abort, not a timeout', async () => {
+    const hang = (url, o) => new Promise((_, rej) => o.signal.addEventListener('abort', () => rej(o.signal.reason)));
+    const ac = new AbortController(); setTimeout(() => ac.abort(), 20);
+    await assert.rejects(generateJSON({ apiKey: 'k', model: 'm', system: 's', parts: [], fetchImpl: hang, signal: ac.signal, timeoutMs: 5000 }), (e) => e.code !== 'timeout');
+  });
+  clearInterval(keep);
   console.log('\n' + pass + '/' + n + ' passed');
   process.exit(pass === n ? 0 : 1);
 })();

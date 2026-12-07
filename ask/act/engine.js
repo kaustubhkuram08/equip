@@ -23,7 +23,9 @@ async function run({ goal, plan, pointOnly, deps, limits }) {
 
     let shot, act;
     try {
+      if (deps.ui.status) deps.ui.status('Looking at your screen');
       shot = await deps.capture();
+      if (deps.ui.status) deps.ui.status('Thinking');
       act = await deps.next({ goal, plan, history, planStep, jpeg: shot.jpeg, pointOnly, signal: deps.signal });
     } catch (err) {
       if (stopped()) return { status: 'stopped', steps };

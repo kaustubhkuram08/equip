@@ -371,8 +371,12 @@ function getOverlay() { if (!overlay) overlay = createOverlay(); return overlay;
 
 // Screenshot of the display the agent works on, plus the DIP bounds it covers.
 async function actShot() {
-  const d = st.act.display, sf = d.scaleFactor || 1;
-  const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(d.size.width * sf), height: Math.round(d.size.height * sf) } });
+  const d = st.act.display, sf = d.scaleFactor || 1, t0 = Date.now();
+  const sources = await Promise.race([
+    desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(d.size.width * sf), height: Math.round(d.size.height * sf) } }),
+    new Promise((_, rej) => setTimeout(() => { const e = new Error('screen capture timed out'); e.friendly = "I couldn't grab your screen (Windows didn't answer). Try again, or check screen-capture privacy settings."; rej(e); }, 10000))
+  ]);
+  actLog({ ev: 'capture', ms: Date.now() - t0 });
   const src = sources.find((s) => String(s.display_id) === String(d.id)) || sources[0];
   if (!src) throw new Error('no-screen');
   const img = src.thumbnail, w = img.getSize().width;
@@ -394,8 +398,9 @@ function actDeps(ac, pointOnly, gate) {
     gate: gate || null,
     capture: actShot,
     next: async (o) => {
+      const t0 = Date.now();
       const a = await nextAction(Object.assign({ apiKey: getKey(), model: getModel(), log: (x) => actLog(Object.assign({ goal: o.goal, planStep: o.planStep }, x)) }, o));
-      actLog({ goal: o.goal, planStep: o.planStep, action: a });
+      actLog({ goal: o.goal, planStep: o.planStep, ms: Date.now() - t0, action: a });
       return a;
     },
     sample: pointOnly ? null : sampleScreen,
@@ -411,6 +416,7 @@ function actDeps(ac, pointOnly, gate) {
       step: (i) => { if (getNarrate()) speak(sayFor(i)); st.lastStep = { label: i.label, planStep: i.planStep, total: i.total }; st.act.planStep = i.planStep; if (st.phase === 'acting') send('ask:step', st.lastStep); },
       point: (dip, label) => ov.point(dip, label),
       pulse: () => ov.pulse(),
+      status: (label) => { if (st.phase === 'acting') send('ask:step', { label, planStep: st.act.planStep || 1, total: st.act.plan.length }); },
       clear: () => ov.clear()
     }
   };
@@ -430,11 +436,13 @@ async function startAct(withAck) {
   send('ask:step', st.lastStep);
   releaseFocus();
   const gate = ack ? speakWait(ack, 3500) : null;    // runs alongside the first Gemini call, the first action waits for it
+  actLog({ ev: 'start', goal: act.goal, plan: act.plan, model: getModel(), display: act.display.id, scale: act.display.scaleFactor, v: app.getVersion() });
   await getOverlay().show(act.display, screen.getCursorScreenPoint());
   let res;
   try {
     res = await runAct({ goal: act.goal, plan: act.plan, pointOnly: false, deps: actDeps(ac, false, gate) });
   } catch (err) {
+    actLog({ ev: 'error', message: String(err && err.message), code: err && err.code });
     res = ac.signal.aborted ? { status: 'stopped' }
       : { status: 'fail', reason: err.code === 'no-driver' ? 'Control needs a component that did not install on this PC. I can still point things out.' : (err.friendly || 'Something went wrong. I stopped.') };
   }
