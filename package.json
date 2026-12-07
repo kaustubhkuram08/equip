@@ -4,7 +4,7 @@
   "description": "Equip: radial launcher plus an AI that sees your screen, talks, and uses your PC for you",
   "main": "main.js",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win",

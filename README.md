@@ -1,12 +1,24 @@
 # Equip
 
-A Windows app that puts your links in a liquid-glass wheel and lets you talk to an AI that sees your screen and can use your PC for you. Built with Electron.
+A Windows app that puts your links in a liquid-glass wheel and lets you talk to an AI that sees your screen and can use your PC for you. Early build, made by a student founder. Expect rough edges.
 
-- **Launcher** (Ctrl+Alt+Space): radial wheel of your links and files.
-- **Ask** (Ctrl+Alt+A): hold, say what you want, it looks at your screen and answers out loud.
-- **Ask Act**: it tells you its plan, then moves the mouse, clicks, drags and types to do it. Risky actions always ask first, and Esc stops it.
+## Download
 
-Ask needs your own free Gemini API key (it asks on first use).
+Get `Equip-Setup-<version>.exe` from the [latest release](https://github.com/kaustubhkuram08/equip/releases/latest) and run it. No terminal needed.
+
+Windows will probably show **"Windows protected your PC"** because the installer isn't code-signed yet. Click **More info**, then **Run anyway**. The full source is in this repo if you'd rather build it yourself (see Run).
+
+## What it does
+
+- **Launcher** (Ctrl+Alt+Space): a radial wheel of your links, files and projects.
+- **Ask** (hold Ctrl+Alt+A and talk): it looks at your screen and answers out loud.
+- **Ask Act**: it tells you its plan, then moves the mouse, clicks, drags and types to do it. Risky actions always ask first, password fields are refused, and Esc stops it.
+
+## Ask setup
+
+Ask uses Google's Gemini and needs your own API key (free tier works). It asks for the key on first use and stores it encrypted on your PC.
+
+**Privacy:** when you use Ask, a screenshot of your screen and your voice request are sent to Google's Gemini API. Nothing goes to any other server. Don't use it with sensitive windows open.
 
 ## Run
     npm install
@@ -36,11 +48,9 @@ Add a **Files** group with `+ Files` in edit mode (fresh installs have one). Dra
 
 ## Auto-update
 
-Installed builds check GitHub Releases 15s after start and every 4h, download in the background, and install on quit (or tray > Restart to update). `npm start` never updates.
+Installed builds check GitHub Releases shortly after start and every few hours, download in the background, and install on quit (or tray > Restart to update). `npm start` never updates.
 
-1. Set `build.publish.owner` / `repo` in package.json.
-2. Bump `version`, commit, then `git tag v1.0.1 && git push --tags` (GitHub Actions builds + publishes), or run `set GH_TOKEN=... && npm run release`.
-3. First install is manual: run `Equip-Setup-<version>.exe` from the release.
+Maintainers: bump `version`, commit, then `git tag vX.Y.Z && git push --follow-tags`. GitHub Actions builds and publishes the release.
 
 ## Projects (3D folders)
 
