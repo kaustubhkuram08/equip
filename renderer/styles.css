@@ -121,6 +121,10 @@ body.island-open.opening #wheel { animation: none; }
 
 .slice { transform: translate(0, 0); transition: transform .09s ease-out; cursor: pointer; }
 .slice path.sh { fill: var(--slice); stroke: var(--sliceb); stroke-width: 1.2; stroke-linejoin: round; transition: fill .09s; }
+.slice .ic3 { transform-box: fill-box; transform-origin: 50% 50%; pointer-events: none; transition: transform .18s cubic-bezier(.2, 1.35, .4, 1), filter .18s ease-out; }
+.slice.on .ic3 { transform: scale(1.16); filter: drop-shadow(0 0 8px rgba(255,255,255,.95)); }
+body.editing .slice.lift .ic3 { transform: scale(1.14) translateY(-2px); filter: drop-shadow(0 6px 8px rgba(30,60,170,.35)); }
+.tile .ic3img, .circ .ic3img { display: block; pointer-events: none; }
 .slice .ic { fill: none; stroke: var(--tx); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .slice text { font: 600 12px 'Inter', sans-serif; fill: var(--num); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 

@@ -1,7 +1,7 @@
 'use strict';
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
-  const C = 220, RO = 210, RI = 122, GAP = 1.6, R_ICON = 152, R_NUM = 188;
+  const C = 220, RO = 210, RI = 122, GAP = 1.6, R_ICON = 150, R_NUM = 188;
   const MAX_GROUPS = 8;
   const REFRACT = true;
 
@@ -26,6 +26,19 @@
     link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'
   };
   const ICON_NAMES = Object.keys(ICON);
+  // 3D icons (assets/icons3d). Every saved icon name maps to one, so old links.json files keep working.
+  const ICON3D = {
+    frame: 'design', sticky: 'chat', droplet: 'images', doc: 'docs', heart: 'music', branch: 'code',
+    send: 'video', wrench: 'settings', globe: 'web', star: 'ask', bolt: 'terminal', folder: 'files',
+    book: 'calendar', code: 'search', chat: 'mail', image: 'images', home: 'web', link: 'links'
+  };
+  // the icon picker steps through one name per 3D icon, no repeats
+  const PICK_NAMES = ICON_NAMES.filter((n, i) => ICON_NAMES.findIndex((m) => ICON3D[m] === ICON3D[n]) === i);
+  function pickNext(name) {
+    const cur = PICK_NAMES.findIndex((n) => ICON3D[n] === ICON3D[name]);
+    return PICK_NAMES[(cur + 1) % PICK_NAMES.length];
+  }
+  function iconUrl(name) { return '../assets/icons3d/' + (ICON3D[name] || ICON3D.link) + '.svg'; }
   const P_BACK = 'M15 18l-6-6 6-6';
   const P_TRASH = 'M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6';
 
@@ -79,6 +92,12 @@
     if (cls) s.setAttribute('class', cls);
     s.appendChild(svgEl('path', { d: ICON[name] || ICON.link }));
     return s;
+  }
+  function icon3dImg(name, w, hgt) {
+    const im = document.createElement('img');
+    im.src = iconUrl(name); im.alt = ''; im.width = w; im.height = hgt; im.draggable = false;
+    im.className = 'ic3img';
+    return im;
   }
   function pathSvg(d, size) {
     const s = svgEl('svg', { viewBox: '0 0 24 24', width: size, height: size });
@@ -149,9 +168,7 @@
       grp.style.setProperty('--dy', (-Math.cos(rad(mid))).toFixed(3));
       grp.appendChild(svgEl('path', { class: 'sh', d: slicePath(i) }));
       const [ix, iy] = pt(R_ICON, mid);
-      const ic = svgEl('g', { class: 'ic', transform: `translate(${ix - 13} ${iy - 13}) scale(1.08)` });
-      ic.appendChild(svgEl('path', { d: ICON[g.icon] || ICON.link }));
-      grp.appendChild(ic);
+      grp.appendChild(svgEl('image', { class: 'ic3', href: iconUrl(g.icon), x: (ix - 28).toFixed(1), y: (iy - 23).toFixed(1), width: 56, height: 46 }));
       const [nx, ny] = pt(R_NUM, mid);
       const t = svgEl('text', { x: nx, y: ny });
       t.textContent = String(i + 1);
@@ -214,10 +231,9 @@
     if (editing) {
       const ib = h('button', 'circ');
       ib.type = 'button'; ib.title = 'Change icon';
-      ib.appendChild(iconSvg(g.icon, 20));
+      ib.appendChild(icon3dImg(g.icon, 28, 23));
       ib.addEventListener('click', () => {
-        const k = (ICON_NAMES.indexOf(g.icon) + 1) % ICON_NAMES.length;
-        g.icon = ICON_NAMES[k];
+        g.icon = pickNext(g.icon);
         queueSave(); renderWheel(); renderIsland();
       });
       el.isHead.appendChild(ib);
@@ -354,7 +370,7 @@
     r.dataset.i = i;
     r.appendChild(h('kbd', 'key', i < 9 ? String(i + 1) : ''));
     const tile = h('div', 'tile');
-    tile.appendChild(iconSvg(g.icon, 18));
+    tile.appendChild(icon3dImg(g.icon, 28, 23));
     r.appendChild(tile);
     const t = h('div', 'txt');
     t.appendChild(h('b', '', l.label || 'Untitled'));
