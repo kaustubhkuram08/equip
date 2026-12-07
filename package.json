@@ -1,6 +1,6 @@
 {
   "name": "equip",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "Equip: radial launcher plus an AI that sees your screen, talks, and uses your PC for you",
   "main": "main.js",
   "private": true,
